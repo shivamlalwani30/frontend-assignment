@@ -1,58 +1,64 @@
-# Frontend assignment: "What do I do first?"
+# All work: "What do I do first?"
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of the studio work tracker's **All work** screen (50 jobs, 5 clients). Late and blocked work now sits at the top of the page, and the numbers at the top answer the 10 am questions before you read a single row.
 
-![The starting screen](docs/starting-screen.png)
+- Live: _add your Netlify / Vercel / GitHub Pages link here_
+- Run locally: `python3 -m http.server 8000`, then open http://localhost:8000
+- Logic tests: `node test/logic.test.mjs`
 
-All names, clients and brands in this repo are made up.
+Plain HTML, CSS and JS (ES modules), no build step. "Today" is `2026-11-20`, taken from the data file.
 
-## Your task
+## The 3 questions
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+A person opening this screen at 10 am wants to know:
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+1. **What is late or blocked?** The things that will go wrong if nobody acts.
+2. **What is due next?** What must ship today, tomorrow and this week.
+3. **Where is it stuck?** Which client or person the problems sit with, so I know who to call.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+Each has a card at the top of the page:
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+| Question | Where it is answered |
+|---|---|
+| What is late or blocked? | Card 1: one big number (13), split into blocked and late, plus the worst offender. Click it to filter. |
+| What is due next? | Card 2: jobs due today, tomorrow and in 7 days, with a bar for each of the next 8 days. |
+| Where is it stuck? | Card 3: late or blocked jobs per client (or per person, via the tab), with a bar. Click a row to filter. |
 
-**Time:** about 5 hours in total. Take up to 5 days.
+Below the cards, the list itself is ordered by urgency, so the first screen of rows is also the answer to question 1.
 
-**AI tools are allowed.** Add a short note on how you used them.
+## What I removed, grouped and moved, and why
 
-## Run it
+**Grouped.** The flat 50-row table is now five sections, each job in exactly one:
+**Blocked → Late → Due in the next 7 days → Later → Done.** The order follows what needs a human soonest. Blocked comes first because nobody can move it until someone intervenes. Inside a section, the sort is the one that matters there (most overdue first; soonest due first; priority as tie-break).
 
-No install needed. From this folder:
+**Removed (by merging, no data lost).**
+- The separate *Client*, *Brand* and *Type* columns became one grey line under the title (`Client › Brand · Type`). Those fields are for finding a job, not for deciding what to do first, so they no longer take up four columns.
+- The *ID* column stays but is small and monospace.
+- *Done* work is collapsed by default (9 jobs, 18% of the list) and struck through if opened. It was competing for attention with live work.
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
+**Moved / changed.**
+- **Due date** moved to the far right and now says what it means: "4 days late", "Due today", "In 5 days", with the date underneath. Before, you had to compare a date with today in your head. Late is red and bold.
+- **Status** got a shape plus a colour (not colour alone), and *Blocked* is a solid red pill, the loudest thing in a row.
+- **Priority** keeps all four levels, but *Urgent* is red uppercase and *Low* is faint italic, so only the extremes stand out.
+- **Owners** show as initial badges, with the full name and role on hover (from `people-and-clients.json`).
+- Late and blocked rows get a red edge and a light tint, so they are visible even when scrolling quickly.
+- The sidebar client links now filter the list and show a red count of late or blocked jobs for that client.
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+**Filters** (all work on the real data, and are stored in the URL so a view can be shared): search (ID, title, client, brand, type, person), quick views (Late or blocked / Due in 7 days / Waiting on client / Urgent), and Client, Person, Status and Type dropdowns.
 
-## The data
+**Nothing dropped.** Every field in the data is still visible on every row.
+No fields were added to the data; day counts and groups are computed in the browser.
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+## Required states
 
-You may add fields if your design needs them; say which and why.
+Switch with the **Data** control at the top right (or `?data=empty`, `?data=5x`):
 
-## How to submit
+- **Normal:** the 50 real jobs.
+- **Empty:** no data. Cards and filters disappear and a message explains what will appear. A "no match" state with *Clear filters* also exists for filters that return nothing.
+- **Overloaded (5×):** 250 jobs generated from the real ones (ids, dates and owners varied). Large sections show 40 rows and a "Show more" button, *Later* starts collapsed, and the cards still summarise everything, so the top of the page stays as readable as with 50 jobs.
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+Light and dark themes follow the system setting, with a toggle (remembered in `localStorage`). On a phone the sidebar becomes a menu, rows become stacked cards, and the filters sit behind a **Filters** button.
 
-## What we look at
+## How I used AI
 
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+I used Claude (Anthropic) as a pair programmer. I gave it the brief and the starter repo and asked it to propose the 3 questions, the grouping and the layout, then to write the first version of the code, which I reviewed and changed. It also wrote the unit tests for the date and grouping logic. I checked the page by hand in both themes, at phone and laptop widths, and in the empty and 5× states. The design decisions above are mine to defend.

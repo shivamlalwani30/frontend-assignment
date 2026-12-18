@@ -2,7 +2,7 @@
 
 A redesign of the studio work tracker's **All work** screen (50 jobs, 5 clients). Late and blocked work now sits at the top of the page, and the numbers at the top answer the 10 am questions before you read a single row.
 
-- Live: _add your Netlify / Vercel / GitHub Pages link here_
+- Live: https://shivam-all-work.netlify.app/?data=5x&client=Bloom+Skincare
 - Run locally: `python3 -m http.server 8000`, then open http://localhost:8000
 - Logic tests: `node test/logic.test.mjs`
 
@@ -61,4 +61,4 @@ Light and dark themes follow the system setting, with a toggle (remembered in `l
 
 ## How I used AI
 
-I used Claude (Anthropic) as a pair programmer. I gave it the brief and the starter repo and asked it to propose the 3 questions, the grouping and the layout, then to write the first version of the code, which I reviewed and changed. It also wrote the unit tests for the date and grouping logic. I checked the page by hand in both themes, at phone and laptop widths, and in the empty and 5× states. The design decisions above are mine to defend.
+I used Claude to help plan the 3 questions and grouping and to write the first version of the code and tests. I then tested it on my phone and laptop, reviewed the code, and made the final design calls myself.
